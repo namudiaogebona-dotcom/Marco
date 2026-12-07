@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marco</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#12202f;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding-bottom:76px}
+header{background:#0b2a4a;color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px}
+.mark{width:22px;height:22px;background:#fff;border-radius:3px;position:relative}
+.mark::after{content:"";position:absolute;inset:6px;background:#0b2a4a}
+.logo{font-weight:600;font-size:20px}
+main{max-width:640px;margin:0 auto;padding:18px 16px}
+h1{font-size:24px;line-height:1.2;margin:4px 0 8px;font-weight:600}
+h2{font-size:17px;margin:24px 0 8px;font-weight:600}
+.mut{color:#566577}
+.msg{color:#a3281f;font-weight:500;min-height:1.2em;margin:4px 0}
+.ok{color:#0f6b4f;font-weight:500}
+.card{background:#fff;border:1px solid #d3dce7;border-radius:6px;padding:14px;margin:10px 0}
+.card[role=button]{cursor:pointer}
+.tag{font-size:12px;border:1px solid #d3dce7;border-radius:4px;padding:1px 7px;margin:0 6px 0 0;color:#566577;text-transform:capitalize;display:inline-block}
+.dist{color:#0f6b4f;font-weight:600;font-variant-numeric:tabular-nums}
+.btn{background:#0b2a4a;color:#fff;border:0;border-radius:6px;padding:13px 16px;font:inherit;font-weight:600;width:100%;cursor:pointer;margin:6px 0}
+.btn.alt{background:#fff;color:#0b2a4a;border:1px solid #0b2a4a}
+.btn.sm{width:auto;padding:6px 12px;font-size:14px;margin:0}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b7c3d1;border-radius:6px;background:#fff;font:inherit;margin:4px 0 12px;color:inherit}
+input[type=radio],input[type=checkbox]{width:auto;margin:0 8px 0 0}
+label,.lb{display:block;font-weight:500;font-size:14px}
+label.opt{font-weight:400;font-size:16px;padding:6px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.chips button{flex:none;padding:7px 14px;border:1px solid #b7c3d1;border-radius:6px;background:#fff;font:inherit;text-transform:capitalize;color:#12202f}
+.chips .on{background:#0b2a4a;color:#fff;border-color:#0b2a4a}
+.or{text-align:center;color:#566577;margin:10px 0 2px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e3e9f0}
+.row b{font-variant-numeric:tabular-nums}
+dt{font-size:13px;color:#566577;margin-top:8px}dd{margin:0}
+.top{border-top:6px solid #0b2a4a}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #d3dce7;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:14px 0;background:none;border:0;font:inherit;font-weight:500;color:#566577}
+nav .on{color:#0b2a4a;box-shadow:inset 0 3px #0b2a4a;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid #2b7fff;outline-offset:2px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ptile{background:#fff;border:1px solid #d3dce7;border-radius:6px;padding:10px;cursor:pointer}
+.ptile .pic{height:72px;background:#e8edf3;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#566577;text-align:center;padding:4px;margin-bottom:6px}
+.pn{font-size:14px;font-weight:500}
+.sm{font-size:12px}
+</style></head>
+<body>
+<header><span class="mark"></span><span class="logo">Marco</span></header>
+<main id="main"></main>
+<nav><button data-a="go" data-x="market" data-v="market">Market</button><button data-a="go" data-x="sell" data-v="sell">Sell</button><button data-a="go" data-x="account" data-v="account">Account</button></nav>
+<script>
+// ===== PASTE YOUR TWO SUPABASE VALUES HERE (Project URL and the public anon key) =====
+const SB_URL = "https://rorsfbjngltyzyjzocwf.supabase.co";
+const SB_KEY = "sb_publishable_Y56px_-EkFBHNRN7lKr14g_AZIlr0XC";
+// =====================================================================================
+
+const STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
+const WELCOME={title:"Welcome to Marco",line:"Your marketplace for trusted sellers across Nigeria. Find shops near you, or register your own."};
+const INTEREST_LINE="Choose at least 3 to personalise your market.";
+const CATS=[
+["Fashion",["Clothing","Fabrics and tailoring","Shoes and bags","Jewellery","Hair and wigs"]],
+["Food",["Foodstuff","Groceries","Farm produce","Meat and fish","Drinks"]],
+["Tech",["Phones","Computers","Electronics and power","Home appliances"]],
+["Home",["Furniture and decor","Kitchenware","Building and hardware"]],
+["Care",["Beauty and personal care","Health and pharmacy","Baby and kids"]],
+["Made by industry",["Machinery and equipment","Raw materials","Packaging","Plastics and chemicals","Steel, metal and cement","Paper and printing","Processed and packaged foods","Cables and electrical supplies"]],
+["Other",["Auto parts","Books and school","Office supplies","Sports and fitness","Farm tools and seeds","Crafts and art"]]];
+const ALLC=CATS.flatMap(g=>g[1]);
+const TYPES=["retailer","producer","wholesaler","agent"];
+const ACC=["#0b2a4a","#0f6b4f","#a3281f","#0b6a75"],THN=["Navy","Green","Red","Teal"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=k=>"₦"+(k/100).toLocaleString("en-NG");
+const wa=p=>{let d=String(p).replace(/\D/g,"");if(d.startsWith("0"))d="234"+d.slice(1);return "https://wa.me/"+d};
+const ready=!SB_URL.startsWith("PASTE")&&typeof supabase!=="undefined";
+const sb=ready?supabase.createClient(SB_URL,SB_KEY):null;
+let S={v:"market",user:null,shops:null,loc:null,state:"",type:"",shop:null,about:null,prods:[],mine:undefined,myProds:[],prof:null,pick:[],items:null,mode:"login",how:"email",sent:false,phone:"",fn:"",msg:"",pin:null};
+const say=t=>{S.msg=t;const m=$("#msg");if(m)m.textContent=t};
+const mineI=()=>(S.prof&&S.prof.interests)||[];
+const opts=a=>a.map(x=>`<option>${x}</option>`).join("");
+
+/* ---------- views ---------- */
+const card=s=>`<div class="card" role="button" tabindex="0" data-a="shop" data-x="${esc(s.id)}"><b>${esc(s.name)}</b><div style="margin:4px 0"><span class="tag">${esc(s.type)}</span><span class="mut">${esc(s.area)}, ${esc(s.state)}</span></div>${s.dist!=null?`<div class="dist">${s.dist<1?Math.round(s.dist*1000)+" m":s.dist.toFixed(1)+" km"} away</div>`:""}</div>`;
+
+const tile=p=>`<div class="ptile" role="button" tabindex="0" data-a="shop" data-x="${esc(p.shop_id)}"><div class="pic">${esc(p.category||"Product")}</div><div class="pn">${esc(p.name)}</div><b>${money(p.price_kobo)}</b><div class="mut sm">${esc(p.shop_name)}${p.dist!=null?", "+(p.dist<1?Math.round(p.dist*1000)+" m":p.dist.toFixed(1)+" km"):""}</div>${p.match?`<span class="tag" style="margin-top:4px">For you</span>`:""}</div>`;
+
+const vMarket=()=>`<h1>Shops near you</h1>
+<button class="btn" data-a="loc">Use my location</button>
+<p class="or">or choose your state</p>
+<select id="st"><option value="">Select a state</option>${STATES.map(x=>`<option ${S.state===x?"selected":""}>${x}</option>`).join("")}</select>
+<div class="chips">${["",...TYPES].map(t=>`<button data-a="type" data-x="${t}" class="${S.type===t?"on":""}">${t?t+"s":"All sellers"}</button>`).join("")}</div>
+<p class="msg" id="msg">${esc(S.msg)}</p>
+${S.shops===null?`<p class="mut">Share your location or choose a state to see shops and products near you.</p>`:S.shops.length?S.shops.map(card).join(""):`<p class="mut">No shops found here yet.</p>`}
+${S.items&&S.items.length?`<h2>Products near you</h2><div class="pgrid">${S.items.map(tile).join("")}</div>`:""}`;
+
+const vWelcome=()=>{const n=S.prof&&S.prof.full_name?", "+S.prof.full_name.trim().split(" ")[0]:"";
+return `<div style="padding:48px 0 32px"><h1>${esc(WELCOME.title+n)}</h1><p class="mut">${esc(WELCOME.line)}</p></div><button class="btn" data-a="welcome">Continue</button>`};
+
+const vInterests=()=>`<h1>What do you like to buy?</h1><p class="mut">${esc(INTEREST_LINE)}</p>
+${CATS.map(g=>`<div class="lb" style="margin-top:14px">${g[0]}</div><div class="chips wrap">${g[1].map(c=>`<button data-a="pick" data-x="${esc(c)}" class="${S.pick.includes(c)?"on":""}">${c}</button>`).join("")}</div>`).join("")}
+<p class="mut" id="pc">${S.pick.length} selected</p>
+<p class="msg" id="msg">${esc(S.msg)}</p>
+<button class="btn" data-a="savei">Continue</button>
+<button class="btn alt" data-a="skipi">Skip for now</button>`;
+
+const vShop=()=>{const s=S.shop,a=S.about;if(!s)return vMarket();
+const ab=a?[["From",a.origin_state],["Tribe",a.tribe],["Languages",(a.languages||[]).join(", ")],["Belief",a.belief],["Ethnicity",a.ethnicity]].filter(x=>x[1]):[];
+return `<button class="btn alt sm" data-a="go" data-x="market">‹ Back</button>
+<div class="card top" style="border-top-color:${ACC[s.theme]||ACC[0]};margin-top:12px">
+<h1>${esc(s.name)}${s.verified?` <span class="ok" style="font-size:14px">Verified</span>`:""}</h1>
+<span class="tag">${esc(s.seller_type)}</span><span class="mut">${esc(s.city_area)}, ${esc(s.state)}</span>
+${s.description?`<p>${esc(s.description)}</p>`:""}
+<dl><dt>Address</dt><dd>${esc([s.street,s.landmark,s.city_area,s.state].filter(Boolean).join(", "))}</dd>
+${s.opening_hours?`<dt>Opening hours</dt><dd>${esc(s.opening_hours)}</dd>`:""}
+<dt>Delivery</dt><dd>${[s.offers_own_delivery&&"Seller delivers",s.offers_rider_delivery&&"Marco rider",s.offers_pickup&&"Pickup at "+esc(s.pickup_address)].filter(Boolean).join(" · ")}</dd></dl>
+<p><a href="${esc(wa(s.whatsapp_phone))}" target="_blank" rel="noopener">Message on WhatsApp</a></p></div>
+<h2>Products</h2>${S.prods.map(p=>`<div class="row"><span>${esc(p.name)}</span><b>${money(p.price_kobo)}</b></div>`).join("")||`<p class="mut">No products listed yet.</p>`}
+${ab.length?`<h2>About the seller</h2><p class="mut" style="margin:0">Shared by the seller.</p><dl>${ab.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>`:""}`};
+
+const vAccount=()=>{
+if(!ready)return vSetup();
+if(S.user)return `<h1>Your account</h1><div class="card"><div class="mut">Signed in as</div><b>${esc(S.user.email||S.user.phone)}</b></div><div class="card"><div class="mut">Your interests</div>${mineI().length?esc(mineI().join(", ")):"None picked yet"}</div><button class="btn alt" data-a="edit">Change my interests</button><button class="btn alt" data-a="out">Log out</button>`;
+const su=S.mode==="signup",ph=S.how==="phone";
+return `<h1>${su?"Create your account":"Log in"}</h1>
+<button class="btn alt" data-a="google">Continue with Google</button><p class="or">or use email or phone</p>
+<div class="chips"><button data-a="how" data-x="email" class="${ph?"":"on"}">Email</button><button data-a="how" data-x="phone" class="${ph?"on":""}">Phone</button></div>
+${su?`<label>Full name<input id="fn" autocomplete="name" value="${esc(S.fn)}"></label>`:""}
+${ph?`<label>Phone number</label><div style="display:flex;gap:8px"><span class="card" style="margin:4px 0 12px;padding:11px">+234</span><input id="ph" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="803 000 0000" value="${esc(S.phone)}"></div>
+<button class="btn alt" data-a="code">${S.sent?"Send a new code":"Send code"}</button>
+${S.sent?`<label style="margin-top:10px">6-digit code from the text message<input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>`:""}`
+:`<label>Email<input id="em" type="email" autocomplete="email"></label>
+<label>Password<input id="pw" type="password" autocomplete="${su?"new-password":"current-password"}"></label>`}
+<p class="msg" id="msg">${esc(S.msg)}</p>
+<button class="btn" data-a="auth">${ph?"Verify and continue":su?"Create account":"Log in"}</button>
+<button class="btn alt" data-a="mode">${su?"I already have an account":"I’m new here"}</button>`};
+
+const vSetup=()=>`<h1>One setup step left</h1><p>This app isn’t connected to your database yet. Add your Supabase project address and public key at the top of the file, then upload it again.</p>`;
+
+const vSell=()=>{
+if(!ready)return vSetup();
+if(!S.user)return `<h1>Sell on Marco</h1><p class="mut">Log in or create an account to open your shop.</p><button class="btn" data-a="go" data-x="account">Log in or sign up</button>`;
+if(S.mine===undefined)return `<p class="mut">Loading…</p>`;
+if(S.mine===null)return `<h1>Open your shop</h1><p class="mut">Tell buyers who you are, where you are and what you sell.</p>
+<label>Shop name<input id="r_name" maxlength="60"></label>
+<label>Your full name<input id="r_owner" maxlength="60"></label>
+<label>WhatsApp phone number<input id="r_phone" type="tel" inputmode="tel"></label>
+<label>You are a<select id="r_type">${TYPES.map(t=>`<option value="${t}">${t[0].toUpperCase()+t.slice(1)}</option>`).join("")}</select></label>
+<label>What do you sell?<textarea id="r_desc" rows="2" maxlength="300"></textarea></label>
+<label>Categories, separated by commas<input id="r_cat" placeholder="Fabric, Clothing"></label>
+<h2>Where is your shop or kiosk?</h2>
+<label>State<select id="r_state"><option value="">Select a state</option>${opts(STATES)}</select></label>
+<label>City or area<input id="r_area" maxlength="60"></label>
+<label>Street<input id="r_street" maxlength="80"></label>
+<label>Landmark<input id="r_land" maxlength="80" placeholder="Opposite the bank"></label>
+<button class="btn alt" data-a="pin">Pin my shop’s exact location</button><p id="pinmsg" class="mut" style="margin:0 0 10px">${S.pin?"Location saved.":"Stand at your shop when you tap this."}</p>
+<label>Opening hours<input id="r_hours" placeholder="Mon to Sat, 8am to 6pm"></label>
+<div class="lb">Delivery</div>
+<label class="opt"><input type="checkbox" id="r_d1">I deliver myself</label>
+<label class="opt"><input type="checkbox" id="r_d2">Marco riders deliver for me</label>
+<label class="opt"><input type="checkbox" id="r_d3">Buyers can pick up</label>
+<label>Pickup address, if you offer pickup<input id="r_pick" maxlength="100"></label>
+<div class="lb">Shop colour</div>${THN.map((n,i)=>`<label class="opt"><input type="radio" name="th" value="${i}" ${i?"":"checked"}><span style="border-left:12px solid ${ACC[i]};padding-left:8px">${n}</span></label>`).join("")}
+<h2>About you (optional)</h2><p class="mut" style="margin-top:0">Share only what you want buyers to see. Leave any line empty to skip it.</p>
+<label>Where you are from<input id="a_origin"></label>
+<label>Tribe<input id="a_tribe"></label>
+<label>Languages you speak, separated by commas<input id="a_lang"></label>
+<label>Belief<input id="a_belief"></label>
+<label>Ethnicity<input id="a_eth"></label>
+<p class="msg" id="msg"></p><button class="btn" data-a="create">Open my shop</button>`;
+const s=S.mine;
+return `<h1>${esc(s.name)}</h1><p class="mut">${esc(s.city_area)}, ${esc(s.state)}</p>
+<button class="btn alt" data-a="shop" data-x="${s.id}">See my shop as buyers do</button>
+<h2>Add a product</h2>
+<label>Product name<input id="pn" maxlength="60"></label>
+<label>Category<select id="pcat">${opts(ALLC)}</select></label>
+<label>Price in naira<input id="pp" type="number" inputmode="decimal" min="1"></label>
+<p class="msg" id="msg"></p><button class="btn" data-a="addp">Add product</button>
+<h2>Your products</h2>${S.myProds.map(p=>`<div class="row"><span>${esc(p.name)}</span><span><b>${money(p.price_kobo)}</b> <button class="btn alt sm" data-a="delp" data-x="${p.id}">Remove</button></span></div>`).join("")||`<p class="mut">None yet.</p>`}`};
+
+function render(){
+const tab=S.v==="shop"?"market":S.v;
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===tab));
+$("nav").style.display=(S.v==="welcome"||S.v==="interests")?"none":"flex";
+$("#main").innerHTML=({market:vMarket,shop:vShop,account:vAccount,sell:vSell,welcome:vWelcome,interests:vInterests})[S.v]();}
+function go(v){S.v=v;S.msg="";render();scrollTo(0,0)}
+
+/* ---------- data ---------- */
+const fromTable=r=>({id:r.id,name:r.name,type:r.seller_type,state:r.state,area:r.city_area,dist:null});
+async function byLoc(){
+if(!navigator.geolocation)return say("This phone can’t share its location. Choose your state instead.");
+say("Finding your location…");
+navigator.geolocation.getCurrentPosition(async p=>{
+S.loc={lat:p.coords.latitude,lng:p.coords.longitude};S.state="";
+const a={p_lat:S.loc.lat,p_lng:S.loc.lng,p_radius_km:25};if(S.type)a.p_type=S.type;
+const [r,q]=await Promise.all([sb.rpc("nearby_shops",a),sb.rpc("nearby_products",{p_lat:S.loc.lat,p_lng:S.loc.lng,p_interests:mineI(),p_radius_km:25})]);
+if(r.error){S.msg=r.error.message;S.shops=null}else{S.msg="";S.shops=r.data.map(x=>({id:x.shop_id,name:x.name,type:x.seller_type,state:x.state,area:x.city_area,dist:x.distance_km}))}
+S.items=q.error?[]:q.data.map(x=>({product_id:x.product_id,name:x.name,price_kobo:x.price_kobo,category:x.category,shop_id:x.shop_id,shop_name:x.shop_name,dist:x.distance_km,match:x.matches}));
+render()},()=>say("Location is blocked. Choose your state instead."),{enableHighAccuracy:true,timeout:15000})}
+async function byState(){
+if(!S.state){S.shops=null;S.items=null;return render()}
+S.loc=null;let q=sb.from("shops").select("id,name,seller_type,state,city_area").eq("state",S.state);
+if(S.type)q=q.eq("seller_type",S.type);
+const [r,pr]=await Promise.all([q.limit(50),sb.from("products").select("id,name,price_kobo,category,shop_id,shops!inner(name,state)").eq("shops.state",S.state).eq("is_available",true).limit(40)]);
+if(r.error){S.msg=r.error.message;S.shops=null}else{S.msg="";S.shops=r.data.map(fromTable)}
+const I=mineI();
+S.items=pr.error?[]:pr.data.map(x=>({product_id:x.id,name:x.name,price_kobo:x.price_kobo,category:x.category,shop_id:x.shop_id,shop_name:x.shops.name,dist:null,match:I.includes(x.category)})).sort((a,b)=>b.match-a.match);
+render()}
+async function saveI(skip){
+if(!skip&&S.pick.length<3)return say("Pick at least 3, or skip for now.");
+const row=skip?{onboarded:true}:{interests:S.pick,onboarded:true};
+const r=await sb.from("profiles").update(row).eq("id",S.user.id);
+if(r.error)return say(r.error.message);
+S.prof=Object.assign({},S.prof,row);S.msg="";S.v="market";render();scrollTo(0,0)}
+async function openShop(id){
+const[a,b,c]=await Promise.all([sb.from("shops").select("*").eq("id",id).single(),sb.from("seller_about").select("*").eq("shop_id",id).maybeSingle(),sb.from("products").select("*").eq("shop_id",id).eq("is_available",true).order("created_at",{ascending:false})]);
+if(a.error)return say(a.error.message);
+S.shop=a.data;S.about=b.data;S.prods=c.data||[];S.v="shop";render();scrollTo(0,0)}
+async function loadMine(){
+const r=await sb.from("shops").select("*").eq("owner_id",S.user.id).maybeSingle();
+S.mine=r.data||null;S.myProds=[];
+if(S.mine){const p=await sb.from("products").select("*").eq("shop_id",S.mine.id).order("created_at",{ascending:false});S.myProds=p.data||[]}}
+const phoneNo=()=>{let d=(($("#ph")||{}).value||"").replace(/\D/g,"");if(d.startsWith("234"))d=d.slice(3);if(d.startsWith("0"))d=d.slice(1);return d.length===10?"+234"+d:null};
+async function sendCode(){
+const p=phoneNo();S.fn=$("#fn")?$("#fn").value.trim():"";S.phone=$("#ph").value;
+if(!p)return say("Enter a valid Nigerian phone number.");
+const o={phone:p};if(S.mode==="signup"&&S.fn)o.options={data:{full_name:S.fn}};
+const r=await sb.auth.signInWithOtp(o);
+if(r.error)return say(/phone|provider|sms/i.test(r.error.message)?"Phone sign-in isn’t switched on yet. Use email for now.":r.error.message);
+S.sent=true;S.msg="We’ve sent a code to "+p+".";render()}
+async function auth(){
+if(S.how==="phone"){
+const p=phoneNo(),t=$("#cd")?$("#cd").value.trim():"";
+if(!p||t.length<6)return say("Enter your phone number, tap Send code, then enter the 6-digit code.");
+const r=await sb.auth.verifyOtp({phone:p,token:t,type:"sms"});
+if(r.error)return say(r.error.message);
+S.sent=false;return}
+const em=$("#em").value.trim(),pw=$("#pw").value;
+if(!em||pw.length<6)return say("Enter your email and a password of at least 6 characters.");
+if(S.mode==="signup"){
+const r=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:($("#fn").value||"").trim()}}});
+if(r.error)return say(r.error.message);
+if(!r.data.session)return say("Check your email to confirm your account, then log in.")}
+else{const r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)return say(r.error.message)}}
+function pin(){
+const m=$("#pinmsg");
+if(!navigator.geolocation){m.textContent="This phone can’t share its location.";return}
+m.textContent="Finding your location…";
+navigator.geolocation.getCurrentPosition(p=>{S.pin={lat:p.coords.latitude,lng:p.coords.longitude};m.textContent="Location saved."},()=>{m.textContent="Location is blocked. Your shop will still show by state."},{enableHighAccuracy:true,timeout:15000})}
+async function create(){
+const v=id=>$("#"+id).value.trim(),list=x=>x.split(",").map(t=>t.trim()).filter(Boolean);
+const d1=$("#r_d1").checked,d2=$("#r_d2").checked,d3=$("#r_d3").checked;
+if(v("r_name").length<2)return say("Give your shop a name.");
+if(!v("r_owner")||!v("r_phone"))return say("Add your name and WhatsApp number.");
+if(!v("r_state")||!v("r_area"))return say("Add your state and city or area.");
+if(!d1&&!d2&&!d3)return say("Pick at least one delivery option.");
+if(d3&&!v("r_pick"))return say("Add your pickup address.");
+const row={owner_id:S.user.id,name:v("r_name"),seller_type:v("r_type"),owner_name:v("r_owner"),whatsapp_phone:v("r_phone"),description:v("r_desc")||null,categories:list(v("r_cat")),state:v("r_state"),city_area:v("r_area"),street:v("r_street")||null,landmark:v("r_land")||null,lat:S.pin?S.pin.lat:null,lng:S.pin?S.pin.lng:null,opening_hours:v("r_hours")||null,theme:+document.querySelector("input[name=th]:checked").value,offers_own_delivery:d1,offers_rider_delivery:d2,offers_pickup:d3,pickup_address:d3?v("r_pick"):null};
+const r=await sb.from("shops").insert(row).select().single();
+if(r.error)return say(r.error.message);
+const ab={shop_id:r.data.id,origin_state:v("a_origin")||null,tribe:v("a_tribe")||null,languages:list(v("a_lang")),belief:v("a_belief")||null,ethnicity:v("a_eth")||null};
+if(ab.origin_state||ab.tribe||ab.languages.length||ab.belief||ab.ethnicity){const q=await sb.from("seller_about").insert(ab);if(q.error)return say(q.error.message)}
+S.mine=r.data;S.myProds=[];S.pin=null;render()}
+async function addp(){
+const n=$("#pn").value.trim(),k=Math.round(+$("#pp").value*100);
+if(!n||!(k>0))return say("Add a product name and a price above zero.");
+const r=await sb.from("products").insert({shop_id:S.mine.id,name:n,price_kobo:k,category:$("#pcat").value});
+if(r.error)return say(r.error.message);
+await loadMine();render()}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+const b=e.target.closest("[data-a]");if(!b)return;
+const a=b.dataset.a,x=b.dataset.x||"";
+if(a==="go")go(x);
+else if(!sb&&a!=="go")return;
+else if(a==="loc")byLoc();
+else if(a==="type"){S.type=x;S.loc?byLoc():S.state?byState():render()}
+else if(a==="shop")openShop(x);
+else if(a==="mode"){S.mode=S.mode==="login"?"signup":"login";S.msg="";S.sent=false;render()}
+else if(a==="google"){const r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(r.error)say(/provider|enabled/i.test(r.error.message)?"Google sign-in isn’t switched on yet. Use email for now.":r.error.message)}
+else if(a==="how"){S.how=x;S.msg="";S.sent=false;render()}
+else if(a==="code")sendCode();
+else if(a==="auth")auth();
+else if(a==="out"){try{sessionStorage.removeItem("kw")}catch(e){}await sb.auth.signOut()}
+else if(a==="welcome"){S.v=S.prof&&S.prof.onboarded?"market":"interests";S.pick=[...mineI()];S.msg="";render();scrollTo(0,0)}
+else if(a==="pick"){const i=S.pick.indexOf(x);if(i<0)S.pick.push(x);else S.pick.splice(i,1);b.classList.toggle("on");$("#pc").textContent=S.pick.length+" selected";say("")}
+else if(a==="savei")saveI(false);
+else if(a==="skipi")saveI(true);
+else if(a==="edit"){S.pick=[...mineI()];S.v="interests";S.msg="";render();scrollTo(0,0)}
+else if(a==="pin")pin();
+else if(a==="create")create();
+else if(a==="addp")addp();
+else if(a==="delp"){await sb.from("products").delete().eq("id",x);await loadMine();render()}});
+document.addEventListener("change",e=>{if(e.target.id==="st"){S.state=e.target.value;byState()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[role=button]"))e.target.click()});
+if(sb){
+sb.auth.onAuthStateChange(async(ev,ses)=>{
+if(ev==="TOKEN_REFRESHED")return;
+S.user=ses?ses.user:null;S.mine=undefined;S.myProds=[];S.prof=null;render();
+if(S.user){
+const r=await sb.from("profiles").select("full_name,interests,onboarded").eq("id",S.user.id).maybeSingle();
+S.prof=r.data||{full_name:"",interests:[],onboarded:false};
+await loadMine();
+let w=false;try{w=sessionStorage.getItem("kw")==="1"}catch(e){}
+if(!w){try{sessionStorage.setItem("kw","1")}catch(e){}S.v="welcome"}
+else if(S.v==="account")S.v="market";
+render()}});
+}
+render();
+</script>
+</body></html>
